@@ -1,0 +1,281 @@
+<!doctype html>
+<html>
+<head>
+    <title>UATF Dashboard</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+    <style>
+      body {
+        margin: 0;
+        padding: 20px;
+        font-family: Arial, Helvetica, sans-serif;
+        background: #f5f7fb;
+      }
+
+      .container {
+        max-width: 1200px;
+        margin: 0 auto;
+      }
+
+      .main-layout {
+        display: flex;
+        gap: 20px;
+        align-items: flex-start;
+      }
+
+      .left-panel { flex: 3; }
+      .right-panel { flex: 1; }
+
+      .card-box {
+        background: #ffffff;
+        padding: 20px;
+        border-radius: 12px;
+        box-shadow: 0 6px 16px rgba(0,0,0,0.08);
+        margin-bottom: 20px;
+        color: #0f172a;
+        border: 1px solid #e6eaf2;
+      }
+
+      h1 { color: #243b53; margin: 0; }
+      h2, h3 { color: #243b53; }
+      p { color: #555; }
+
+      .summary {
+        display: flex;
+        gap: 20px;
+      }
+
+      .summary .card {
+        flex: 1;
+        background: #ffffff;
+        border-radius: 10px;
+        padding: 15px;
+        text-align: center;
+        color: #0f172a;
+        border: 1px solid #e6eaf2;
+        box-shadow: 0 4px 10px rgba(0,0,0,0.05);
+      }
+
+      button {
+        background: #2d8cff;
+        color: white;
+        border: none;
+        padding: 8px 14px;
+        border-radius: 6px;
+        cursor: pointer;
+      }
+
+      button:hover {
+        opacity: 0.9;
+      }
+
+      button[style*="background:#e74c3c"] {
+        background: #e74c3c !important;
+      }
+
+      select {
+        padding: 8px;
+        border-radius: 6px;
+        border: 1px solid #ccc;
+      }
+
+      .mono {
+        font-family: monospace;
+        color: #333;
+      }
+    </style>
+</head>
+
+<body>
+
+<div class="container">
+
+    <!-- HEADER -->
+    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:20px;">
+
+        <div style="display:flex; align-items:center; gap:12px;">
+            <img src="{{ url_for('static', filename='images/logo.png') }}"
+                 style="width:45px; height:45px; object-fit:contain; border-radius:8px;">
+
+            <div>
+                <h1>Unified Automation Testing Framework (UATF)</h1>
+                <p>Version 1.0 • Unified Web & Mobile Execution Platform</p>
+            </div>
+        </div>
+
+        <div style="display:flex; align-items:center; gap:15px;">
+            <span style="background:#12a150;color:white;padding:6px 12px;border-radius:20px;">
+                {% if total > 0 %}
+                    {{ ((passed / total) * 100) | round(1) }}% PASS
+                {% else %}
+                    0% PASS
+                {% endif %}
+            </span>
+
+            <span>👤 {{ session['user'] }}</span>
+
+            <a href="/logout">
+                <button style="background:#e74c3c;">Logout</button>
+            </a>
+        </div>
+    </div>
+
+    <div class="main-layout">
+
+        <!-- LEFT -->
+        <div class="left-panel">
+
+            <div class="summary">
+                <div class="card">
+                    <h3>Total Runs</h3>
+                    <p>{{ total }}</p>
+                </div>
+                <div class="card">
+                    <h3>PASS</h3>
+                    <p style="color:#12a150;">{{ passed }}</p>
+                </div>
+                <div class="card">
+                    <h3>FAIL</h3>
+                    <p style="color:#d7263d;">{{ failed }}</p>
+                </div>
+            </div>
+
+            <div style="margin:20px 0; display:flex; flex-wrap:wrap; gap:10px;">
+                <form action="/run" method="post">
+                    <select name="test_name">
+                        <option value="example">Example.com Test (Web)</option>
+                        <option value="google">Google Test (Web)</option>
+                        <option value="mobile">Mobile Test</option>
+                    </select>
+                    <button type="submit">Run Selected Test</button>
+                </form>
+
+                <form action="/run_suite" method="post">
+                    <input type="hidden" name="suite_type" value="web">
+                    <button type="submit">Run Web Suite</button>
+                </form>
+
+                <form action="/run_suite" method="post">
+                    <input type="hidden" name="suite_type" value="mobile">
+                    <button type="submit">Run Mobile Suite</button>
+                </form>
+
+                <form action="/run_suite" method="post">
+                    <input type="hidden" name="suite_type" value="full">
+                    <button type="submit">Run Full Suite</button>
+                </form>
+
+                <form action="/clear_history" method="post">
+                    <button style="background:#e74c3c;">Clear History</button>
+                </form>
+
+                <a href="/export_html"><button>Export HTML</button></a>
+                <a href="/export_pdf"><button>Download PDF</button></a>
+            </div>
+
+            <!-- ✅ FIXED ANALYTICS -->
+            <div class="card-box">
+                <h2>Analytics</h2>
+
+                <div style="display:flex; gap:40px; flex-wrap:wrap;">
+                    <div style="width:300px; height:300px;">
+                        <canvas id="summaryChart"></canvas>
+                    </div>
+
+                    <div style="flex:1; min-width:400px; height:300px;">
+                        <canvas id="trendChart"></canvas>
+                    </div>
+                </div>
+            </div>
+
+            <div class="card-box">
+                <h2>Test History</h2>
+                <ul>
+                    {% for entry in history %}
+                        <li class="mono">{{ entry }}</li>
+                    {% endfor %}
+                </ul>
+            </div>
+
+        </div>
+
+        <!-- RIGHT -->
+        <div class="right-panel">
+            <div class="card-box">
+                <h3>User</h3>
+                <p><b>{{ session['user'] }}</b></p>
+
+                <hr>
+
+                <h3>Quick Stats</h3>
+                <p>Total Runs: {{ total }}</p>
+                <p style="color:#12a150;">PASS: {{ passed }}</p>
+                <p style="color:#d7263d;">FAIL: {{ failed }}</p>
+
+                <hr>
+
+                <h3>System Status</h3>
+                <p style="color:#12a150;">Online</p>
+
+                <hr>
+
+                <h3>Last Activity</h3>
+                {% if history %}
+                    <p style="font-size:13px;">
+                        {{ history[0][:50] }}...
+                    </p>
+                {% else %}
+                    <p>No activity yet</p>
+                {% endif %}
+            </div>
+        </div>
+
+    </div>
+
+</div>
+
+<script>
+const passed = {{ passed | tojson }};
+const failed = {{ failed | tojson }};
+const errored = {{ errored | tojson }};
+
+const trendLabels = {{ trend_labels | tojson }};
+const trendPass = {{ trend_pass | tojson }};
+const trendFail = {{ trend_fail | tojson }};
+const trendError = {{ trend_error | tojson }};
+
+new Chart(document.getElementById('summaryChart'), {
+    type: 'doughnut',
+    data: {
+        labels: ['PASS', 'FAIL', 'ERROR'],
+        datasets: [{
+            data: [passed, failed, errored],
+            backgroundColor: ['#12a150', '#d7263d', '#ff9900']
+        }]
+    },
+    options: {
+        responsive: true,
+        maintainAspectRatio: false
+    }
+});
+
+new Chart(document.getElementById('trendChart'), {
+    type: 'bar',
+    data: {
+        labels: trendLabels,
+        datasets: [
+            { label: 'PASS', data: trendPass, backgroundColor: '#12a150' },
+            { label: 'FAIL', data: trendFail, backgroundColor: '#d7263d' },
+            { label: 'ERROR', data: trendError, backgroundColor: '#ff9900' }
+        ]
+    },
+    options: {
+        responsive: true,
+        maintainAspectRatio: false
+    }
+});
+</script>
+
+</body>
+</html>

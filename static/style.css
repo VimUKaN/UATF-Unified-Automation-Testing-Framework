@@ -1,0 +1,204 @@
+/* ---------------------------
+   UATF Clean Dashboard UI (No Glass)
+   --------------------------- */
+
+:root{
+  --bg: #f5f7fb;
+  --card: #ffffff;
+  --text: #0f172a;
+  --muted: #64748b;
+  --primary: #2d8cff;
+  --primary-hover: #1f6fe0;
+  --danger: #e74c3c;
+  --danger-hover: #cf3e30;
+  --border: #e6eaf2;
+  --shadow: 0 8px 20px rgba(15, 23, 42, 0.08);
+  --shadow-soft: 0 4px 12px rgba(15, 23, 42, 0.06);
+  --radius: 14px;
+}
+
+* { box-sizing: border-box; }
+
+body{
+  margin: 0;
+  padding: 38px 44px;
+  font-family: ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, Helvetica, Arial;
+  background: var(--bg);
+  color: var(--text);
+}
+
+/* Page width */
+body > * {
+  max-width: 1100px;
+}
+
+/* Title */
+h1{
+  margin: 0 0 22px 0;
+  font-size: 44px;
+  letter-spacing: -0.5px;
+  color: #243b53;
+}
+
+.subtitle{
+  margin: -10px 0 22px 0;
+  color: var(--muted);
+  font-size: 15px;
+  font-weight: 600;
+}
+
+/* Summary cards */
+.summary{
+  display: flex;
+  gap: 18px;
+  flex-wrap: wrap;
+  margin: 24px 0 22px;
+}
+
+.card{
+  background: var(--card);
+  padding: 18px 22px;
+  border-radius: var(--radius);
+  box-shadow: var(--shadow-soft);
+  border: 1px solid var(--border);
+  width: 220px;
+  transition: 0.2s;
+}
+
+.card:hover{
+  transform: translateY(-3px);
+  box-shadow: var(--shadow);
+}
+
+.card h3{
+  margin: 0;
+  font-size: 14px;
+  color: var(--muted);
+  font-weight: 700;
+  letter-spacing: 0.3px;
+  text-transform: uppercase;
+}
+
+.card p{
+  margin: 10px 0 0;
+  font-size: 34px;
+  font-weight: 800;
+}
+
+/* Controls */
+form{
+  margin: 0;
+}
+
+select{
+  height: 44px;
+  padding: 0 12px;
+  border-radius: 10px;
+  border: 1px solid var(--border);
+  background: var(--card);
+  color: var(--text);
+  outline: none;
+  box-shadow: 0 2px 6px rgba(15, 23, 42, 0.04);
+}
+
+/* Buttons */
+button{
+  height: 44px;
+  padding: 0 16px;
+  border-radius: 10px;
+  border: none;
+  cursor: pointer;
+  font-weight: 700;
+  color: white;
+  background: var(--primary);
+  box-shadow: var(--shadow-soft);
+  transition: all 0.2s ease;
+  margin-left: 8px;
+}
+
+button:hover{
+  background: var(--primary-hover);
+  box-shadow: var(--shadow);
+}
+
+button:active{
+  transform: translateY(1px);
+}
+
+/* Danger button */
+button[style*="background-color:#e74c3c"]{
+  background: var(--danger) !important;
+}
+
+button[style*="background-color:#e74c3c"]:hover{
+  background: var(--danger-hover) !important;
+}
+
+/* Result */
+.result-pass{
+  margin-top: 22px;
+  font-size: 30px;
+  color: #12a150;
+}
+
+.result-fail{
+  margin-top: 22px;
+  font-size: 30px;
+  color: #d7263d;
+}
+
+/* Panels */
+.history-box{
+  margin-top: 22px;
+  background: var(--card);
+  border-radius: var(--radius);
+  border: 1px solid var(--border);
+  box-shadow: var(--shadow-soft);
+  padding: 24px 26px;
+}
+
+.history-box h2{
+  margin: 0 0 14px 0;
+  font-size: 26px;
+}
+
+.history-box h3{
+  margin: 10px 0 8px;
+  color: var(--muted);
+  font-size: 14px;
+  text-transform: uppercase;
+}
+
+/* Lists */
+ul{
+  margin: 0;
+  padding-left: 18px;
+}
+
+li{
+  margin: 8px 0;
+  line-height: 1.4;
+  color: #243b53;
+}
+
+/* Images */
+img{
+  border-radius: 12px;
+  margin-top: 10px;
+  box-shadow: var(--shadow);
+  border: 1px solid var(--border);
+  max-width: 100%;
+}
+
+/* Charts */
+canvas{
+  background: transparent;
+}
+
+/* Responsive */
+@media (max-width: 900px){
+  body{ padding: 22px 18px; }
+  h1{ font-size: 34px; }
+  .card{ width: 100%; }
+  button{ margin-top: 10px; margin-left: 0; }
+}
